@@ -1,0 +1,33 @@
+# Build products and local IDE state
+*.exe
+*.dll
+*.pdb
+*.tmp
+*.user
+.vs/
+bin/
+obj/
+# Keep native projects, vendor assets and personal recordings private
+*.zconf2
+*.aimcfg
+*.aimdev2
+*.cff
+*.fnt
+*.kff
+*.tga
+*.tgz
+*.zip
+*.bin
+*.dbc
+*.log
+*.csv
+*.trc
+*.asc
+*.blf
+*.mp4
+*.mov
+*.mf4
+*.xrk
+*.drk
+.env*
+private/

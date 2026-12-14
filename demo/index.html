@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:">
+<title>AiM PDM08 六寸屏 · 挡位映射 | 刘不高兴</title>
+<style>
+*{box-sizing:border-box}body{background:#101216;color:#f1f3f6;font:15px/1.55 'Segoe UI','Microsoft YaHei',sans-serif;margin:0}main{max-width:1210px;padding:24px 32px 20px;margin:auto}header,nav,.line,.pick,.label,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}header{border-bottom:1px solid #30343c;padding-bottom:18px}.mark{font:bold italic 17px Arial;letter-spacing:1px}.mark:before{content:'';display:inline-block;background:repeating-linear-gradient(90deg,#ffdd32 0 7px,transparent 7px 10px);transform:skew(-15deg);width:27px;height:15px;margin-right:10px;vertical-align:-1px}.minor,footer,p{color:#afb8c6}.label{font-size:12px;letter-spacing:1.7px;color:#ffdf38;font-weight:600}.line{margin:24px 0 19px;align-items:end}h1{font-size:clamp(24px,3.1vw,38px);line-height:1.18;letter-spacing:-.7px;margin:7px 0}h2{font-size:20px;margin:4px 0 16px}p{margin:5px 0 0}button{background:#191d23;border:1px solid #373d47;border-radius:7px;padding:10px 15px;color:#d5dbe6;cursor:pointer;font-weight:600;font-size:14px;font-family:inherit}button:hover{border-color:#ffdf38;color:#ffdf38}button[aria-pressed=true]{color:#101216;background:#ffdf38;border-color:#ffdf38}button:focus-visible{outline:2px solid white;outline-offset:3px}#lang{padding:6px 12px}nav{display:grid;grid-template-columns:repeat(4,1fr)}nav button{font-weight:600;white-space:nowrap;padding:11px 6px}nav button small{margin-right:10px;opacity:.65}article{display:grid;grid-template-columns:2fr 1fr;gap:22px;align-items:start}#panel,aside{border:1px solid #343943;border-radius:14px;overflow:hidden;margin-top:14px;background:#191d23}#screen{background:#060709}#screen svg{width:100%;height:auto;display:block}.desc{padding:13px 17px;border-top:1px solid #343943;color:#d8dee8;font-size:14px}aside{margin:0;padding:20px}.pick button{flex:1}.codes{display:grid;gap:6px;grid-template-columns:repeat(4,1fr);margin-top:9px}.codes button{font:bold 19px Consolas,monospace;padding:10px 3px}.codes [data-val=x]{grid-column:1/-1;font:14px 'Segoe UI','Microsoft YaHei',sans-serif}button:disabled{color:#5a626c;background:#111318;border-color:#23262b;cursor:default}#results{display:grid;grid-template-columns:1fr 32px 1fr;text-align:center;align-items:center;background:#0b0d10;border-radius:10px;padding:10px;margin:14px 0}#results b{display:block;font:bold 44px/1.12 Consolas,monospace}#mapped{color:#ffdf38}#results small,.cap{color:#99a6b9;font-size:13px}.cap{display:block;margin-top:15px}.hint{font-size:14px;min-height:46px}footer{margin-top:20px;padding-top:14px;border-top:1px solid #30343c;font-size:12px}.nowrap{white-space:nowrap} @media(max-width:860px){article{grid-template-columns:1fr}.codes{grid-template-columns:repeat(8,1fr)}main{padding:16px}nav button small{display:none}.line{margin:14px 0}.line .minor{display:none}.hint{min-height:0}aside{padding:15px}.mark{font-size:14px}}@media(max-width:540px){.label{font-size:11px;letter-spacing:.9px}nav{gap:5px}nav button{font-size:12px;padding:10px 3px}.codes{grid-template-columns:repeat(4,1fr)}.minor{font-size:13px}main{padding:12px}footer{align-items:start;flex-direction:column}}
+</style>
+<main>
+<header><div class="mark">INTEGRA DASH KIT</div><button id="lang">English</button></header>
+<div class="line"><div><div class="label">AiM PDM08 &nbsp; / &nbsp; 6″ DASH &nbsp; / &nbsp; 800 × 480</div>
+<h1 data-en="One gear table. Three displays.">一张挡位表，三页同步显示</h1>
+<p data-en="Pick an input below. Switch pages to see where the same label appears.">点选通道值，再切换页面，看看同一个字符出现在哪儿。</p></div>
+<span class="minor" data-en="Offline demo  /  Simulated data">离线演示　/　模拟读数</span></div>
+<article>
+<section>
+<nav aria-label="Pages" id="pages"></nav>
+<div id="panel"><div id="screen"></div><div class="desc" id="desc"></div></div>
+</section>
+<aside>
+<div class="label">01 &nbsp; / &nbsp; GEAR MAPPER</div>
+<h2 data-en="Preview a mapping">挡位映射预览</h2>
+<div class="pick"><button data-box="5" data-en="5-speed">五挡</button><button data-box="6" data-en="6-speed">六挡</button></div>
+<div id="results" aria-live="polite"><div><small data-en="Input code">通道值</small><b id="raw"></b></div><span aria-hidden="true">→</span><div><small data-en="Label">显示字符</small><b id="mapped"></b></div></div>
+<span class="cap" data-en="Select a simulated input">选择模拟输入</span>
+<div id="codes" class="codes"></div>
+<p id="hint" class="hint"></p>
+</aside>
+</article>
+<footer><span data-en="Illustration only. No device connection, file writes or vehicle control.">独立示意图 · 不连接设备，不写入文件，不控制车辆。</span><span data-en="Design by 刘不高兴 · Independent project">界面设计　刘不高兴　/　个人项目</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),pages=['DAILY','SPORT','STATUS','TYRES'],zh=['日常','运动','详细数据','胎压车身'];
+let en=false,gear=0,box=6,page=0;
+const trans=(a,b)=>en?b:a;
+const labels=[...document.querySelectorAll('[data-en]')].map(el=>[el,el.textContent]);
+const view=v=>v==='x'?'—':v===-1?'R':v===0?'N':String(v);
+const yellow='#ffdf31',pale='#f3f6fa',dim='#a7b0bf',rule='#30343c';
+function face(pg,g){
+ let a=[],W=800;
+ const text=(x,y,s,size=16,c=dim,align='start',weight=500)=>a.push('<text x="'+x+'" y="'+y+'" fill="'+c+'" text-anchor="'+align+'" font-size="'+size+'" font-weight="'+weight+'">'+s+'</text>');
+ const rect=(x,y,w,h,f,r=0)=>a.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+f+'"/>');
+ const mid=(y,s,size,c=dim,b=500)=>text(400,y,s,size,c,'middle',b);
+ if(pg===3)g=0;
+ let rpm=g==='x'?null:g===0?850:g===-1?1120:pg===1?4560:2480, kph=g==='x'?'—':g===0?'0':g===-1?'6':String([0,18,31,49,67,83,101][g]);
+ rect(0,0,800,480,'#060709');
+ for(let i=0;i<8;i++)text(25+107*i,27,i,15,dim,'middle');
+ for(let i=0;i<77;i++)rect(23+9.8*i,35,7.7,14,rpm!=null&&i<Math.round(77*rpm/7000)?yellow:'#303640',1);
+ text(23,84,rpm==null?'—':rpm,30,yellow,'start',700);text(110,83,'RPM',14);text(777,82,pages[pg]+'   0'+(pg+1)+'/04',17,pale,'end',650);
+ if(pg===3){mid(82,'PDM   4.2 A     /     32 °C',18,pale)}else mid(83,kph+'   km/h',24,pale,650);
+ rect(23,102,754,1,rule);
+ const field=(x,y,n,v,u,p,align='start')=>{text(x,y,n,15,dim,align,600);text(x,y+39,v,35,pale,align,650);text(x+(align==='start'?195:-195),y+37,u,15,dim,align==='start'?'end':'start');let l=align==='start'?x:x-195;rect(l,y+55,195,5,rule);rect(l,y+55,195*p,5,yellow)};
+ if(pg<3){
+  mid(146,'GEAR',16);mid(291,view(g),157,yellow,800);
+  if(pg===1){mid(329,'G FORCE',15);['LAT','LONG'].forEach((v,i)=>{let y=359+i*40;text(320,y,v,14);text(480,y,i?'0.08 g':'−0.06 g',19,pale,'end',600);rect(320,y+9,160,4,rule);rect(i?400:390,y+9,i?14:10,4,yellow);rect(399,y+5,2,12,pale)})}
+  else {text(345,355,'ECON',14,dim,'middle');text(455,355,'AUTO HOLD',14,dim,'middle');text(345,389,'OFF',17,pale,'middle',600);text(455,389,'OFF',17,pale,'middle',600);rect(399,343,1,49,rule)}
+ }
+ if(pg===0||pg===1){
+  let oil=['OIL TEMP','82','°C',.61],press=['OIL P','2.1','bar',.36],air=['AIR TEMP','26','°C',.33],cool=['WATER TEMP','89','°C',.7],trans=['GEAR TEMP','71','°C',.54],turbo=['TURBO P',g===0?'−0.55':'0.28','bar',g===0 ? .24 : .59];
+  let sides=pg===0?[[oil,press,air],[cool,trans,turbo]]:[[turbo,trans,cool],[press,oil,air]];
+  sides.forEach((col,j)=>col.forEach((r,i)=>field(j?766:34,146+i*100,...r,j?'end':'start')));
+ }else if(pg===2){
+  const cols=[['PEDAL RAW|0','STEER ANG|5.4°','WATER|89 °C','FUEL|24.8 L'],['THROTTLE|15 %','LAT ACC|−0.06 g','OIL TEMP|82 °C','MAP REL|−0.55 bar'],['BRAKE P|0.0 bar','LONG ACC|0.08 g','OIL P|2.1 bar','PDM CURR|4.2 A'],['VOLT|14.4 V','PDM TEMP|32 °C','GEAR TEMP|71 °C','INTAKE|26 °C']];
+  cols.forEach((col,c)=>col.forEach((r,i)=>{let [n,v]=r.split('|'),x=[30,164,516,648][c],y=138+76*i;text(x,y,n,14);text(x,y+30,v,22,pale,'start',600);if(i<3)rect(x,y+44,120,1,rule)}));
+ }else{
+  ['LF','RF','LR','RR'].forEach((v,i)=>{let x=i%2?547:30,y=i<2?131:290;rect(x,y,223,119,'#161a20',9);text(x+15,y+29,v,19,yellow,'start',700);text(x+207,y+28,'PRESS    /    TEMP',13,dim,'end');text(x+15,y+78,i<2?'2.4':'2.3',36,pale,'start',700);text(x+83,y+77,'bar',16);text(x+205,y+77,[24,25,24,25][i]+' °C',24,pale,'end',600)});
+  mid(148,'HOOD',14);mid(399,'TAILGATE',14);
+  a.push('<path d="M360 173 Q400 156 440 173 L459 219 L455 342 Q450 375 400 375 Q350 375 345 342 L341 219Z" fill="#181b21" stroke="#a7b0bf" stroke-width="2"/><path d="M355 212Q400 192 445 212L436 245H364ZM364 319H436L444 343Q400 359 356 343Z" fill="#464e5b"/>');
+  mid(283,'CLOSED',13,pale);[334,461].forEach(x=>[222,289].forEach(y=>rect(x,y,5,52,rule,2)));
+ }
+ rect(23,430,754,1,rule);text(28,462,'RANGE   349 km',17,pale);mid(462,'SAMPLE DATA',13,dim);text(772,462,'TRIP   182.3 km',17,pale,'end');
+ return '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+pages[pg]+(pg<3?' · '+view(g):'')+'" viewBox="0 0 800 480" font-family="Arial, sans-serif">'+a.join('')+'</svg>'
+}
+$('pages').innerHTML=pages.map((s,i)=>'<button data-pg="'+i+'"></button>').join('');
+$('codes').innerHTML=[-1,0,1,2,3,4,5,6,'x'].map(t=>'<button data-val="'+t+'">'+t+'</button>').join('');
+function paint(){
+ document.documentElement.lang=en?'en':'zh-CN';$('lang').textContent=en?'中文':'English';
+ labels.forEach(([el,cn])=>el.textContent=en?el.dataset.en:cn);
+ document.querySelectorAll('[data-pg]').forEach((el,i)=>{el.innerHTML='<small>0'+(i+1)+'</small>'+trans(zh[i],pages[i]);el.setAttribute('aria-pressed',i===page)});
+ document.querySelectorAll('[data-val]').forEach(el=>{el.disabled=+el.dataset.val>box;el.setAttribute('aria-pressed',el.dataset.val===String(gear))});
+ document.querySelector('[data-val=x]').textContent=trans('无输入 · 仅作演示','No sample · demo only');
+ document.querySelectorAll('[data-box]').forEach(el=>el.setAttribute('aria-pressed',+el.dataset.box===box));
+ $('screen').innerHTML=face(page,gear);$('raw').textContent=gear==='x'?'—':gear;$('mapped').textContent=view(gear);
+ $('hint').textContent=gear==='x'?trans('缺数不等于 0。此处的横线仅用于演示，工具不写入缺数规则。','No input is different from zero. The dash is a preview only.'):box===5?trans('五挡模式只更新 −1、0 和 1 至 5。原配置里的第六挡字符保持原样。','Updates −1, 0 and 1 to 5. Any existing sixth label is untouched.'):trans('适用于已输出 −1、0 和 1 至 6 的通道。工具只修改显示字符。','The source must already supply −1, 0 and 1 to 6. Only labels are changed.');
+ $('desc').textContent=[trans('日常页 · 中间看挡位，两侧看油压、温度和相对压力。','Daily · Gear between fluid readings and relative pressure.'),trans('运动页 · 纵向和横向加速度紧挨挡位显示。','Sport · Lateral and longitudinal acceleration sit below the gear.'),trans('详细数据 · 四列共 16 个读数，共用同一个挡位字符。','Status · Four columns of telemetry with the same gear label.'),trans('胎压车身 · 四个轮位独立显示。这一页没有挡位格，切换输入不会改变它。','Tyres · This page has no gear digit and remains unchanged.')][page];
+}
+$('pages').onclick=e=>{let t=e.target.closest('[data-pg]');if(t){page=+t.dataset.pg;paint()}};
+$('codes').onclick=e=>{let v=e.target.dataset.val;if(v!=null){gear=v==='x'?v:+v;paint()}};
+document.querySelectorAll('[data-box]').forEach(el=>el.onclick=()=>{box=+el.dataset.box;if(gear>box)gear=0;paint()});
+$('lang').onclick=()=>{en=!en;paint()};paint();
+</script></html>
